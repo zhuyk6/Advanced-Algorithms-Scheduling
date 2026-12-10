@@ -23,7 +23,7 @@
 
 ### Issue tracker
 
-事项和规格使用本地 Markdown。创建、查找或更新事项前，阅读 `docs/agents/issue-tracker.md`。
+事项和规格使用 `zhuyk6/Advanced-Algorithms-Scheduling` 的 GitHub Issues。创建、查找或更新事项前，阅读 `docs/agents/issue-tracker.md`。
 
 ### Triage labels
 
