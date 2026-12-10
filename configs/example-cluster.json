@@ -1,0 +1,5 @@
+[
+  { "id": "gpu-12", "speed": 35, "memory": 12 },
+  { "id": "gpu-16", "speed": 55, "memory": 16 },
+  { "id": "gpu-24", "speed": 75, "memory": 24 }
+]

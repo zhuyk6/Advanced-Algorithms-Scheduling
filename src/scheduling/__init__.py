@@ -1,2 +1,1 @@
-def main() -> None:
-    print("Hello from scheduling!")
+from scheduling.cli import main as main
