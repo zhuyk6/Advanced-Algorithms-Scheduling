@@ -5,7 +5,11 @@ from dataclasses import asdict
 from pathlib import Path
 
 from scheduling.inputs import load_gpus, load_tasks
-from scheduling.local_search import DEFAULT_MAX_EVALUATIONS, search_local
+from scheduling.local_search import (
+    CANDIDATE_ORDERS,
+    DEFAULT_MAX_EVALUATIONS,
+    search_local,
+)
 from scheduling.metrics import measure
 from scheduling.model import Schedule
 from scheduling.simulation import DispatchPolicy, simulate
@@ -60,6 +64,12 @@ def main() -> None:
         help="maximum candidate evaluations for local-search (default: %(default)s)",
     )
     parser.add_argument(
+        "--candidate-order",
+        choices=CANDIDATE_ORDERS,
+        default="queue",
+        help="source task order for local-search (default: %(default)s)",
+    )
+    parser.add_argument(
         "--trace", type=Path, help="write the dispatch trace to this CSV"
     )
     args = parser.parse_args()
@@ -68,7 +78,12 @@ def main() -> None:
         tasks = load_tasks(args.tasks)
         gpus = load_gpus(args.cluster)
         if args.policy == "local-search":
-            schedule = search_local(tasks, gpus, max_evaluations=args.max_evaluations)
+            schedule = search_local(
+                tasks,
+                gpus,
+                max_evaluations=args.max_evaluations,
+                candidate_order=args.candidate_order,
+            )
         else:
             schedule = simulate(tasks, gpus, DispatchPolicy(args.policy))
         if args.trace is not None:
