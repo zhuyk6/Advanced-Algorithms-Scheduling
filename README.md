@@ -51,7 +51,17 @@ for dataset in tasks1 tasks2; do
 done
 ```
 
-`--max-evaluations` 默认为 2,000 次候选评分，设为 `0` 时返回 FIFO 调度。候选生成、伪代码、复杂度和两份数据的对照结果见[离线局部搜索](docs/local-search.md)。
+`--max-evaluations` 默认为 2,000 次候选评分，设为 `0` 时返回 FIFO 调度。用 `--candidate-order weighted-wait` 可在同一插入距离下优先考察当前加权等待时间较大的任务。默认候选顺序为 `queue`。 [离线局部搜索说明](docs/local-search.md)
+
+## 复跑调度实验
+
+```sh
+uv run python scripts/run_experiments.py --output /tmp/scheduling-experiments --plots
+```
+
+实验依次比较小规模离线最优解、候选排序与评分预算、以及不同负载和 GPU 配置。`--plots` 使用 Gnuplot 生成 SVG，省略时只输出 CSV。 [实验设计、结果与图表](docs/experiments.md)
+
+七个精确对照实例的任务 CSV 在 `data/small/`，可搭配对应的 GPU 配置单独运行。 [小实例、GPU 配置和生成方式](docs/experiments.md#实例来源与输入查看)
 
 ## 项目资料
 
