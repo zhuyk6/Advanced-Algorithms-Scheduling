@@ -1,0 +1,4 @@
+[
+  { "id": "A", "speed": 1.5, "memory": 8 },
+  { "id": "B", "speed": 1, "memory": 16 }
+]

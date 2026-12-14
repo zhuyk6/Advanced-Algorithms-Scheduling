@@ -1,0 +1,3 @@
+Task,Workload,Memory,Deadline,Weight,ArrivalTime
+A,2,8,5,1,0
+B,1,8,2,10,1
