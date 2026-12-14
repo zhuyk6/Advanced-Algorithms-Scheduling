@@ -1,6 +1,6 @@
 # 异构 GPU 集群调度
 
-项目为课程任务集提供 FIFO、SPT 和 EDF 的离散事件仿真。三种策略共用到达事件、GPU 分配规则和评估指标。
+项目为课程任务集提供 FIFO、SPT 和 EDF 的离散事件仿真，以及从 FIFO 调度出发的离线局部搜索。三种在线基线共用到达事件、GPU 分配规则和评估指标。
 
 ## 运行基线
 
@@ -41,6 +41,17 @@ SPT 和 EDF 的优先级相同时，先比较到达时刻。三种策略在到�
 | `tasks2.csv` | FIFO | 1,000 | 3,223,750.40 | 1,264.10 | 489 | 94.77% |
 | `tasks2.csv` | SPT | 1,000 | 3,293,468.32 | 1,291.55 | 145 | 82.33% |
 | `tasks2.csv` | EDF | 1,000 | 3,226,035.25 | 1,264.98 | 521 | 94.55% |
+
+## 运行离线局部搜索
+
+```sh
+for dataset in tasks1 tasks2; do
+  uv run scheduling "data/$dataset.csv" --cluster configs/example-cluster.json \
+    --policy local-search --max-evaluations 2000 --trace "/tmp/$dataset-local-search.csv"
+done
+```
+
+`--max-evaluations` 默认为 2,000 次候选评分，设为 `0` 时返回 FIFO 调度。候选生成、伪代码、复杂度和两份数据的对照结果见[离线局部搜索](docs/local-search.md)。
 
 ## 项目资料
 

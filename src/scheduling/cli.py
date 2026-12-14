@@ -5,6 +5,7 @@ from dataclasses import asdict
 from pathlib import Path
 
 from scheduling.inputs import load_gpus, load_tasks
+from scheduling.local_search import DEFAULT_MAX_EVALUATIONS, search_local
 from scheduling.metrics import measure
 from scheduling.model import Schedule
 from scheduling.simulation import DispatchPolicy, simulate
@@ -48,10 +49,15 @@ def main() -> None:
     )
     parser.add_argument(
         "--policy",
-        type=DispatchPolicy,
-        choices=list(DispatchPolicy),
+        choices=[*DispatchPolicy, "local-search"],
         default=DispatchPolicy.FIFO,
         help="dispatch policy (default: fifo)",
+    )
+    parser.add_argument(
+        "--max-evaluations",
+        type=int,
+        default=DEFAULT_MAX_EVALUATIONS,
+        help="maximum candidate evaluations for local-search (default: %(default)s)",
     )
     parser.add_argument(
         "--trace", type=Path, help="write the dispatch trace to this CSV"
@@ -61,7 +67,10 @@ def main() -> None:
     try:
         tasks = load_tasks(args.tasks)
         gpus = load_gpus(args.cluster)
-        schedule = simulate(tasks, gpus, args.policy)
+        if args.policy == "local-search":
+            schedule = search_local(tasks, gpus, max_evaluations=args.max_evaluations)
+        else:
+            schedule = simulate(tasks, gpus, DispatchPolicy(args.policy))
         if args.trace is not None:
             if args.trace.resolve() in (args.tasks.resolve(), args.cluster.resolve()):
                 raise ValueError("trace and input files must have different paths")
