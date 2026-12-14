@@ -7,7 +7,7 @@ from pathlib import Path
 from scheduling.inputs import load_gpus, load_tasks
 from scheduling.metrics import measure
 from scheduling.model import Schedule
-from scheduling.simulation import simulate_fifo
+from scheduling.simulation import DispatchPolicy, simulate
 
 
 def _write_trace(path: Path, schedule: Schedule) -> None:
@@ -40,11 +40,18 @@ def _write_trace(path: Path, schedule: Schedule) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Simulate FIFO scheduling on a GPU cluster."
+        description="Simulate a scheduling policy on a GPU cluster."
     )
     parser.add_argument("tasks", type=Path, help="task CSV")
     parser.add_argument(
         "--cluster", type=Path, required=True, help="GPU configuration JSON"
+    )
+    parser.add_argument(
+        "--policy",
+        type=DispatchPolicy,
+        choices=list(DispatchPolicy),
+        default=DispatchPolicy.FIFO,
+        help="dispatch policy (default: fifo)",
     )
     parser.add_argument(
         "--trace", type=Path, help="write the dispatch trace to this CSV"
@@ -54,7 +61,7 @@ def main() -> None:
     try:
         tasks = load_tasks(args.tasks)
         gpus = load_gpus(args.cluster)
-        schedule = simulate_fifo(tasks, gpus)
+        schedule = simulate(tasks, gpus, args.policy)
         if args.trace is not None:
             if args.trace.resolve() in (args.tasks.resolve(), args.cluster.resolve()):
                 raise ValueError("trace and input files must have different paths")
